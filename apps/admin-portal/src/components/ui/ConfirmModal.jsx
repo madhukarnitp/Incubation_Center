@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, Info, X } from '@/components/icons';
 import Button from './Button';
 
@@ -46,16 +47,28 @@ export default function ConfirmModal({
   confirmVariant = 'danger',
   isLoading = false,
 }) {
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const resolvedVariant = variant || confirmVariant || 'danger';
   const theme = MODAL_THEMES[resolvedVariant] || MODAL_THEMES.danger;
   const IconComponent = theme.Icon;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+  return createPortal(
+    <div
+      className="fixed inset-0 flex items-center justify-center p-4"
+      style={{ zIndex: 9999 }}
+    >
       <div
-        className={`w-full max-w-sm rounded-xl bg-white border ${theme.cardBorder} p-5 shadow-xl space-y-4 animate-in zoom-in-95 font-sans`}
+        className="fixed inset-0 agy-backdrop-in"
+        style={{ backgroundColor: 'rgba(15, 23, 42, 0.55)' }}
+        onClick={onClose}
+      />
+      <div
+        className={`relative w-full max-w-sm rounded-xl border ${theme.cardBorder} p-5 shadow-2xl space-y-4 font-sans agy-modal-in`}
+        style={{ backgroundColor: '#ffffff', zIndex: 1 }}
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <div className={`flex items-center gap-2.5 font-bold text-sm ${theme.headerText}`}>
@@ -91,6 +104,7 @@ export default function ConfirmModal({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

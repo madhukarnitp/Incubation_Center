@@ -26,7 +26,7 @@ function LoginContent() {
         lower.includes('signup_disabled')
       ) {
         setErrorMessage(
-          'Unauthorized access: User not found. Your email is not registered in the system. Please contact an administrator.'
+          'Unauthorized access: User account not found.'
         );
       } else if (
         lower.includes('forbidden') ||
@@ -39,7 +39,7 @@ function LoginContent() {
         );
       } else {
         setErrorMessage(
-          'Unauthorized access: Sign-in failed. Please ensure your email is registered and try again.'
+          'Unauthorized access: User account not found.'
         );
       }
     }

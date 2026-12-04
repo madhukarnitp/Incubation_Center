@@ -147,16 +147,16 @@ export default function UserRoleManagementPage() {
     try {
       if (user.banned) {
         await apiClient.delete(`/users/${user.id}/ban`);
-        setToast({ type: 'success', message: `Unbanned ${user.name || user.email}.` });
+        setToast({ type: 'success', message: `Unsuspended ${user.name || user.email}.` });
       } else {
         await apiClient.post(`/users/${user.id}/ban`, { reason: 'Suspended by admin' });
-        setToast({ type: 'success', message: `Banned ${user.name || user.email}.` });
+        setToast({ type: 'success', message: `Suspended ${user.name || user.email}.` });
       }
       await loadData();
     } catch (err) {
       setToast({
         type: 'error',
-        message: err.response?.data?.error || 'Failed to update ban status',
+        message: err.response?.data?.error || 'Failed to update suspension status',
       });
     }
   };
@@ -268,7 +268,7 @@ export default function UserRoleManagementPage() {
               <>
                 <TableActionButton
                   icon={user.banned ? UserCheck : Ban}
-                  label={user.banned ? 'Unban' : 'Ban'}
+                  label={user.banned ? 'Unsuspend' : 'Suspend'}
                   tone={user.banned ? 'success' : 'warning'}
                   onClick={() => setBanConfirmUser(user)}
                 />
@@ -322,8 +322,8 @@ export default function UserRoleManagementPage() {
 
         {/* Modal: Detailed User View */}
         {detailUser && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-150">
-            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden animate-in zoom-in-95 font-sans">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white opacity-100 border border-slate-200 shadow-2xl overflow-hidden font-sans">
               {/* Modal Header */}
               <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
@@ -581,7 +581,7 @@ export default function UserRoleManagementPage() {
                           setBanConfirmUser(target);
                         }}
                       >
-                        {detailUser.banned ? 'Unban' : 'Ban'}
+                        {detailUser.banned ? 'Unsuspend' : 'Suspend'}
                       </Button>
                       <Button
                         type="button"
@@ -631,8 +631,8 @@ export default function UserRoleManagementPage() {
 
         {/* Modal: Add or Edit User */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-150">
-            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden animate-in zoom-in-95 font-sans">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white opacity-100 border border-slate-200 shadow-2xl overflow-hidden font-sans">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#1E40AF] flex items-center justify-center">
@@ -753,13 +753,13 @@ export default function UserRoleManagementPage() {
           isOpen={Boolean(banConfirmUser)}
           onClose={() => setBanConfirmUser(null)}
           onConfirm={confirmToggleBan}
-          title={banConfirmUser?.banned ? 'Unban User' : 'Ban User'}
+          title={banConfirmUser?.banned ? 'Unsuspend User' : 'Suspend User'}
           message={
             banConfirmUser?.banned
               ? `Restore access for "${banConfirmUser?.name || banConfirmUser?.email}"?`
               : `Suspend "${banConfirmUser?.name || banConfirmUser?.email}" and revoke their active sessions?`
           }
-          confirmText={banConfirmUser?.banned ? 'Unban User' : 'Ban User'}
+          confirmText={banConfirmUser?.banned ? 'Unsuspend User' : 'Suspend User'}
           variant={banConfirmUser?.banned ? 'primary' : 'danger'}
         />
 

@@ -22,9 +22,28 @@ import {
   Camera,
 } from '@/components/icons';
 
+const RESOURCE_LABELS = {
+  cms_gallery: 'Gallery',
+  cms_notices: 'Notices',
+  cms_incubations: 'Incubation',
+  cms_events: 'Events',
+  cms_talks: 'Entrepreneurship Talks',
+  cms_faqs: 'FAQs',
+  cms_queries: 'Inquiries',
+  cms_team: 'Public Team',
+  induction: 'Induction & Evaluation',
+  documents: 'Documents',
+  users: 'Users',
+  teams: 'Teams',
+  team: 'Teams',
+  roles: 'Roles',
+  settings: 'Settings',
+  analytics: 'Activity Logs',
+};
+
 export default function MyProfilePage() {
   const router = useRouter();
-  const { currentUser, updateProfile, logout } = useAuth();
+  const { currentUser, permissions, isSuperAdmin, updateProfile, logout } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -288,22 +307,41 @@ export default function MyProfilePage() {
         </p>
       </Card>
 
-      {/* Role Scope */}
+      {/* Role & Resource Access */}
       <Card padding="p-4" bg="bg-blue-50/50" border="border-blue-200">
         <div className="flex items-center justify-between mb-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E40AF] flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-[#1E40AF]" />
-            <span>Role Permissions</span>
+            <span>My Resource Access</span>
           </span>
-          <span className="text-xs font-bold text-slate-900">{ROLE_LABELS[currentUser?.role]}</span>
+          <span className="text-xs font-bold text-slate-900">{ROLE_LABELS[currentUser?.role] || currentUser?.role || 'Member'}</span>
         </div>
-        <p className="text-xs text-slate-600 leading-relaxed">
-          {currentUser?.role === ROLES.SUPER_ADMIN
-            ? 'Full administrative authority across all sections, candidate evaluation processes, user access policies, and system settings.'
-            : currentUser?.role === ROLES.ADMIN
-            ? 'Authorized section management scope to publish website content and evaluate candidates.'
-            : 'Standard member access with personal workspace view and profile customization.'}
+        <p className="text-xs text-slate-600 leading-relaxed mb-2.5">
+          {isSuperAdmin || currentUser?.role === ROLES.SUPER_ADMIN
+            ? 'You have full administrative access to all resources across the portal.'
+            : 'Resources you currently have access to:'}
         </p>
+        <div className="flex flex-wrap gap-1.5">
+          {isSuperAdmin || currentUser?.role === ROLES.SUPER_ADMIN ? (
+            <Badge variant="emerald" size="xs">All Resources (Full Access)</Badge>
+          ) : (() => {
+            const uniqueResources = Array.from(
+              new Set(
+                (permissions || [])
+                  .map((p) => (typeof p === 'string' ? p.split(':')[0] : p?.resource || p?.key?.split(':')[0]))
+                  .filter(Boolean)
+              )
+            );
+            if (uniqueResources.length === 0) {
+              return <span className="text-xs text-slate-400 italic">No extra resources assigned yet.</span>;
+            }
+            return uniqueResources.map((res) => (
+              <Badge key={res} variant="blue" size="xs">
+                {RESOURCE_LABELS[res] || res.replace(/^cms_/, '').replace(/_/g, ' ')}
+              </Badge>
+            ));
+          })()}
+        </div>
       </Card>
 
       {/* Modal Profile Avatar Crop */}

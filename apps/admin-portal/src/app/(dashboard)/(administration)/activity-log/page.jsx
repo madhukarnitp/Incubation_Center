@@ -25,8 +25,9 @@ const CATEGORIES = [
 ];
 
 export default function ActivityLogPage() {
-  const { isSuperAdmin, isAdmin, isDeveloper } = useAuth();
-  const canViewAll = isSuperAdmin || isAdmin || isDeveloper;
+  const { isSuperAdmin, isAdmin, isDeveloper, isTeamAdmin } = useAuth();
+  const canViewAll = isSuperAdmin || isDeveloper;
+  const canViewTeam = !canViewAll && (isAdmin || isTeamAdmin);
   const [activities, setActivities] = useState([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [isLoading, setIsLoading] = useState(true);
@@ -151,10 +152,18 @@ export default function ActivityLogPage() {
         {/* Header */}
         <PageHeader
           icon={History}
-          title={canViewAll ? 'Activity & Audit Log' : 'My Activity Log'}
+          title={
+            canViewAll
+              ? 'Activity & Audit Log'
+              : canViewTeam
+              ? 'Team & My Activity Log'
+              : 'My Activity Log'
+          }
           description={
             canViewAll
               ? 'Real-time audit log recording every administrative action, write, and update performed across the Admin Panel.'
+              : canViewTeam
+              ? 'Activity log for your own actions and your team members.'
               : 'Personal log of your own actions and updates performed in the portal.'
           }
           actions={

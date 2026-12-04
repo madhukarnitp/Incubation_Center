@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import type { PermissionDefinition } from "@repo/rbac";
 import { permissionService } from "../rbac";
+import { isSystemPrivileged } from "./team-rbac";
 
 export interface AuthorizeOptions {
   all?: PermissionDefinition[];
@@ -14,6 +15,10 @@ export function authorize(options: AuthorizeOptions) {
 
     if (!user) {
       return reply.status(401).send({ error: "Unauthorized" });
+    }
+
+    if (await isSystemPrivileged(user.id)) {
+      return;
     }
 
     if (options.all && options.all.length > 0) {

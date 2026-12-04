@@ -98,3 +98,55 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
+
+/* Smooth Antigravity-style Motion Animations */
+@keyframes agy-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agy-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes agy-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.agy-fade-up {
+  animation: agy-fade-up 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.agy-backdrop-in {
+  animation: agy-backdrop-in 180ms ease-out forwards;
+}
+
+.agy-modal-in {
+  animation: agy-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agy-fade-up,
+  .agy-backdrop-in,
+  .agy-modal-in {
+    animation: none !important;
+  }
+}

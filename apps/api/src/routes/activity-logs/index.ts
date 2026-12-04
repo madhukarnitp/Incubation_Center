@@ -13,33 +13,57 @@ const createLogSchema = z.object({
   details: z.record(z.string(), z.unknown()).optional(),
 });
 
-async function canViewAllActivityLogs(userId: string): Promise<boolean> {
-  const [auth, roles] = await Promise.all([
+async function getActivityLogScope(userId: string): Promise<"all" | "team" | "own"> {
+  const [auth, roles, memberships] = await Promise.all([
     permissionService.getAuthorizationContext(userId),
     roleService.getUserRoles(userId),
+    prisma.teamMember.findMany({
+      where: { userId },
+      select: { teamId: true, position: true },
+    }),
   ]);
 
-  if (auth.isSuperAdmin) return true;
+  if (auth.isSuperAdmin) return "all";
   if (
     roles.some((r) =>
-      ["super admin", "admin", "developer"].includes(r.name.toLowerCase()),
+      ["super admin", "super_admin", "developer"].includes(r.name.toLowerCase()),
     )
   ) {
-    return true;
+    return "all";
   }
 
-  return auth.permissions.some(
-    (p) => p.key === AnalyticsPermissions.READ_ANY.key,
+  const isAdminRole = roles.some((r) => r.name.toLowerCase() === "admin");
+  const isTeamLeadOrCoLead = memberships.some((m) =>
+    [
+      "lead",
+      "co-lead",
+      "club secretary",
+      "joint secretary",
+      "coordinator",
+      "co-coordinator",
+      "professor-in-charge",
+      "faculty advisor",
+    ].includes((m.position || "").toLowerCase()),
   );
+
+  if (
+    isAdminRole ||
+    isTeamLeadOrCoLead ||
+    auth.permissions.some((p) => p.key === AnalyticsPermissions.READ_ANY.key)
+  ) {
+    return "team";
+  }
+
+  return "own";
 }
 
 export const activityLogsRoutes: FastifyPluginAsync = async (app) => {
   app.addHook("preHandler", requireAuth);
 
-  // 1. GET /api/activity-logs - All logs for higher roles; own logs only for other users
+  // 1. GET /api/activity-logs - All for Super Admin, own+team for Admin/Lead, own only for Members
   app.get("/", async (request, reply) => {
     const actor = (request as any).user;
-    const isHigherAuthority = await canViewAllActivityLogs(actor.id);
+    const scope = await getActivityLogScope(actor.id);
 
     const { category, page = "1", limit = "50" } = request.query as {
       category?: string;
@@ -51,8 +75,26 @@ export const activityLogsRoutes: FastifyPluginAsync = async (app) => {
     const skip = (Math.max(parseInt(page, 10) || 1, 1) - 1) * take;
 
     const where: any = {};
-    if (!isHigherAuthority) {
+    if (scope === "own") {
       where.userId = actor.id;
+    } else if (scope === "team") {
+      const ownTeams = await prisma.teamMember.findMany({
+        where: { userId: actor.id },
+        select: { teamId: true },
+      });
+      const teamIds = ownTeams.map((t) => t.teamId);
+      if (teamIds.length > 0) {
+        const teamMembers = await prisma.teamMember.findMany({
+          where: { teamId: { in: teamIds } },
+          select: { userId: true },
+        });
+        const memberUserIds = Array.from(
+          new Set([actor.id, ...teamMembers.map((m) => m.userId)]),
+        );
+        where.userId = { in: memberUserIds };
+      } else {
+        where.userId = actor.id;
+      }
     }
     if (category && category.toLowerCase() !== "all") {
       where.category = { equals: category, mode: "insensitive" as const };
@@ -86,7 +128,7 @@ export const activityLogsRoutes: FastifyPluginAsync = async (app) => {
     }));
 
     return reply.send({
-      scope: isHigherAuthority ? "all" : "own",
+      scope,
       logs: formattedLogs,
       pagination: {
         page: parseInt(page, 10) || 1,

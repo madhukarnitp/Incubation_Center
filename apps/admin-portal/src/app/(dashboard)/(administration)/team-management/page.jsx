@@ -349,13 +349,17 @@ export default function TeamsManagementPage() {
 
   return (
     <ProtectedRoute requiredPermission={PERMISSIONS.MANAGE_TEAMS} allowTeamAdmin>
-      <div className="space-y-5 animate-in fade-in duration-200">
+      <div className="space-y-4 animate-in fade-in duration-200">
         <Toast toast={toast} onClose={() => setToast(null)} />
 
         <PageHeader
           icon={Users2}
           title="Teams & Access Management"
-          description="Create dynamic teams (Media, Design, Web, etc.), assign Leads & Co-Leads as Team Admins, and grant whole-resource access."
+          description={
+            overview
+              ? `${overview.totalTeams ?? 0} Teams · ${overview.totalMembers ?? 0} Members · ${overview.totalLeads ?? 0} Leads — Click any team to manage members.`
+              : 'Manage teams, leadership, and assigned resource roles. Click any team to manage members.'
+          }
           actions={
             <div className="flex items-center gap-2">
               <TableActionButton
@@ -381,30 +385,9 @@ export default function TeamsManagementPage() {
           }
         />
 
-        {/* Team Overview KPI Strip */}
-        {overview && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {[
-              { label: 'Total Teams', value: overview.totalTeams, color: 'text-slate-900' },
-              { label: 'Active Teams', value: overview.activeTeams, color: 'text-emerald-700' },
-              { label: 'Total Members', value: overview.totalMembers, color: 'text-[#1E40AF]' },
-              { label: 'Total Leads', value: overview.totalLeads, color: 'text-purple-700' },
-              { label: 'Total Co-Leads', value: overview.totalCoLeads, color: 'text-blue-700' },
-            ].map((kpi) => (
-              <div
-                key={kpi.label}
-                className="bg-white border border-[#E2E8F0] rounded-xl px-4 py-3 shadow-2xs"
-              >
-                <div className="text-[11px] font-semibold text-slate-500">{kpi.label}</div>
-                <div className={`text-lg font-bold mt-0.5 ${kpi.color}`}>{kpi.value ?? 0}</div>
-              </div>
-            ))}
-          </div>
-        )}
-
         {/* Filter Tabs + Search */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
             {TEAM_SECTIONS.map((sec) => {
               const count =
                 sec.id === 'ALL'
@@ -424,7 +407,7 @@ export default function TeamsManagementPage() {
                 >
                   <span>{sec.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                       active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -435,7 +418,7 @@ export default function TeamsManagementPage() {
             })}
           </div>
 
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-64 shrink-0">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -573,8 +556,8 @@ export default function TeamsManagementPage() {
 
         {/* Create / Edit Team Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]">
+            <div className="bg-white opacity-100 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#1E40AF] flex items-center justify-center">

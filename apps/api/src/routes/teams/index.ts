@@ -162,6 +162,11 @@ export const teamsRoutes: FastifyPluginAsync = async (app) => {
                   name: true,
                   description: true,
                   isSystem: true,
+                  permissions: {
+                    include: {
+                      permission: true,
+                    },
+                  },
                 },
               },
             },
@@ -214,7 +219,18 @@ export const teamsRoutes: FastifyPluginAsync = async (app) => {
               teamRoles: team.roles.map((tr) => tr.role),
               memberPermissions: m.memberPermissions,
             })),
-            roles: team.roles.map((tr) => tr.role),
+            roles: team.roles.map((tr) => ({
+            id: tr.role.id,
+            name: tr.role.name,
+            description: tr.role.description,
+            isSystem: tr.role.isSystem,
+            permissions: (tr.role.permissions || []).map((rp) => ({
+              id: rp.permission.id,
+              resource: rp.permission.resource,
+              action: rp.permission.action,
+              scope: rp.permission.scope,
+            })),
+          })),
             permissions: team.permissions.map((tp) => ({
               id: tp.permission.id,
               resource: tp.permission.resource,
@@ -291,6 +307,11 @@ export const teamsRoutes: FastifyPluginAsync = async (app) => {
                   name: true,
                   description: true,
                   isSystem: true,
+                  permissions: {
+                    include: {
+                      permission: true,
+                    },
+                  },
                 },
               },
             },
@@ -331,7 +352,18 @@ export const teamsRoutes: FastifyPluginAsync = async (app) => {
             teamRoles: team.roles.map((tr) => tr.role),
             memberPermissions: m.memberPermissions,
           })),
-          roles: team.roles.map((tr) => tr.role),
+          roles: team.roles.map((tr) => ({
+            id: tr.role.id,
+            name: tr.role.name,
+            description: tr.role.description,
+            isSystem: tr.role.isSystem,
+            permissions: (tr.role.permissions || []).map((rp) => ({
+              id: rp.permission.id,
+              resource: rp.permission.resource,
+              action: rp.permission.action,
+              scope: rp.permission.scope,
+            })),
+          })),
           permissions: team.permissions.map((tp) => ({
             id: tp.permission.id,
             resource: tp.permission.resource,

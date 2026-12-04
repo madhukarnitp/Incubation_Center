@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { AllPermissions, RolePermissions } from "@repo/rbac";
+import { AllPermissions, RolePermissions, TeamPermissions, UserPermissions } from "@repo/rbac";
 import { prisma } from "@repo/database";
 
 import { requireAuth } from "../../middleware/auth";
@@ -44,7 +44,14 @@ export async function rolesRoutes(app: FastifyInstance) {
     {
       preHandler: [
         requireAuth,
-        authorize({ permission: RolePermissions.READ_ANY }),
+        authorize({
+          any: [
+            RolePermissions.READ_ANY,
+            TeamPermissions.READ_ANY,
+            TeamPermissions.UPDATE_ANY,
+            UserPermissions.READ_ANY,
+          ],
+        }),
       ],
     },
     async (_request, reply) => {
@@ -65,7 +72,14 @@ export async function rolesRoutes(app: FastifyInstance) {
     {
       preHandler: [
         requireAuth,
-        authorize({ permission: RolePermissions.READ_ANY }),
+        authorize({
+          any: [
+            RolePermissions.READ_ANY,
+            TeamPermissions.READ_ANY,
+            TeamPermissions.UPDATE_ANY,
+            UserPermissions.READ_ANY,
+          ],
+        }),
       ],
     },
     async (request, reply) => {

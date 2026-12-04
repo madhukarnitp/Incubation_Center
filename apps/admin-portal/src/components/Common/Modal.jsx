@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import { X } from '@/components/icons';
 
 export default function Modal({ isOpen, title, onClose, children, maxWidth = "max-w-2xl" }) {
@@ -17,15 +18,21 @@ export default function Modal({ isOpen, title, onClose, children, maxWidth = "ma
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs px-3 py-6 overflow-y-auto animate-in fade-in"
-      onClick={onClose}
+      className="fixed inset-0 flex items-center justify-center px-3 py-6 overflow-y-auto"
+      style={{ zIndex: 9999 }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto my-auto rounded-md border border-[#E2E8F0] bg-white p-5 text-[#0F172A] shadow-xl sm:p-6 animate-in zoom-in-95`}
+        className="fixed inset-0 agy-backdrop-in"
+        style={{ backgroundColor: 'rgba(15, 23, 42, 0.55)' }}
+        onClick={onClose}
+      />
+      <div
+        className={`relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto my-auto rounded-xl border border-[#E2E8F0] p-5 text-[#0F172A] shadow-2xl sm:p-6 agy-modal-in`}
+        style={{ backgroundColor: '#ffffff', zIndex: 1 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -48,6 +55,7 @@ export default function Modal({ isOpen, title, onClose, children, maxWidth = "ma
 
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
